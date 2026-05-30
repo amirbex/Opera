@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Opera Patisserie | Investment Proposal</title>
+  
+  <!-- ==========================================
+       #LIBRARIES - کتابخانه‌ها
+       ========================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- ==========================================
+       #CONFIGURATION - تنظیمات مرکزی داده‌ها
+       ========================================== -->
+  <script>
+    // 🔧 متغیرهای مرکزی - برای ویرایش کل پروژه فقط این بخش را تغییر دهید
+    const PROJECT_DATA = {
+      // اطلاعات کلی
+      totalInvestment: 52.5, // میلیارد تومان
+      breakEven: 4310, // آیتم در ماه
+      profitMargin: 40, // درصد
+      
+      // CAPEX
+      capex: {
+        bakeryEquip: 20,
+        barEquip: 5,
+        vitrine: 2.5,
+        decor: 15,
+        furnish: 5
+      },
+      
+      // OPEX ماهانه
+      opex: {
+        rent: 500, // میلیون
+        salary: 800,
+        energy: 200,
+        marketing: 200,
+        maintenance: 200
+      },
+      
+      // سناریوها
+      scenarios: {
+        base: { daily: 150, monthly: 2.6, profit: 0.6 },
+        optimal: { daily: 375, monthly: 6.5, profit: 2.1 },
+        advanced: { daily: 750, monthly: 13, profit: 5.6 }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================
+       #CSS_VARIABLES - متغیرهای استایل
+       ========================================== */
+    :root {
+      /* رنگ‌های اصلی */
+      --bg-dark: #0a0c14;
+      --bg-panel: rgba(19, 22, 36, 0.85);
+      --gold-primary: #d4af37;
+      --gold-light: #f5e6a8;
+      --gold-dark: #b8941f;
+      --text-primary: #f0f0f0;
+      --text-secondary: #a0a8c0;
+      --accent-green: #2ecc71;
+      --accent-blue: #3498db;
+      --accent-red: #e74c3c;
+      
+      /* ابعاد استاندارد */
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 24px;
+      --space-lg: 32px;
+      --space-xl: 48px;
+      
+      /* شعاع گوشه‌ها */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 30px;
+      
+      /* سایه‌ها */
+      --shadow-gold: 0 8px 32px rgba(212, 175, 55, 0.15);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+      
+      /* خطوط */
+      --border-glass: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    /* ==========================================
+       #RESET_AND_BASE - ریست و استایل پایه
+       ========================================== */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ==========================================
+       #BACKGROUND - پس‌زمینه متحرک
+       ========================================== */
+    .bg-gradient {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(45, 74, 62, 0.15) 0%, transparent 40%),
+        linear-gradient(135deg, #0a0c14 0%, #131624 100%);
+      z-index: -2;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(212, 175, 55, 0.02) 35px, rgba(212, 175, 55, 0.02) 70px);
+      z-index: -1;
+      animation: patternMove 60s linear infinite;
+    }
+
+    @keyframes patternMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* ==========================================
+       #PROGRESS_BAR - نوار پیشرفت بالا
+       ========================================== */
+    .progress-container {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 4px;
+      background: rgba(255,255,255,0.05);
+      z-index: 1000;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-light));
+      width: 0%;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    /* ==========================================
+       #NAVIGATION_DOCK - داک ناوبری سمت چپ
+       ========================================== */
+    .nav-dock {
+      position: fixed;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .dock-item {
+      width: 44px; 
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.05);
+      border: var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .dock-item:hover, .dock-item.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+      transform: scale(1.1);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .dock-item::after {
+      content: attr(data-title);
+      position: absolute;
+      right: 55px;
+      background: rgba(0,0,0,0.95);
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      border: var(--border-glass);
+      color: var(--text-primary);
+    }
+
+    .dock-item:hover::after {
+      opacity: 1;
+    }
+
+    /* ==========================================
+       #MOBILE_MENU - منوی موبایل
+       ========================================== */
+    .mobile-menu-btn {
+      display: none;
+      position: fixed;
+      top: 20px; right: 20px;
+      z-index: 1001;
+      background: rgba(212, 175, 55, 0.1);
+      border: var(--border-glass);
+      color: var(--gold-primary);
+      width: 48px; height: 48px;
+      border-radius: var(--radius-md);
+      font-size: 1.2rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================
+       #PRESENTATION_CONTAINER - کانتینر اصلی
+       ========================================== */
+    .presentation-wrapper {
+      width: 100%; 
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slides-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================
+       #SLIDE_BASE - استایل پایه اسلایدها
+       ========================================== */
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      padding: 80px 100px 120px 140px; /* [top] [right] [bottom] [left] */
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateX(30px);
+      transition: all 0.5s ease;
+      position: relative;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* اسکرولبار سفارشی */
+    .slide::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.02);
+    }
+    .slide::-webkit-scrollbar-thumb {
+      background: var(--gold-dark);
+      border-radius: 3px;
+    }
+
+    /* ==========================================
+       #TYPOGRAPHY - تایپوگرافی
+       ========================================== */
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: var(--space-sm);
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      position: relative;
+      padding-bottom: var(--space-sm);
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 80px; height: 3px;
+      background: linear-gradient(90deg, var(--gold-primary), transparent);
+      border-radius: 2px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      margin-bottom: var(--space-md);
+      font-weight: 700;
+    }
+
+    p {
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ==========================================
+       #COMPONENTS - کامپوننت‌های UI
+       ========================================== */
+
+    /* کارت شیشه‌ای */
+    .glass-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-gold);
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+
+    /* گرید KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .kpi-card {
+      background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.02));
+      border: var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold-primary);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--gold-primary);
+      display: block;
+      margin: var(--space-sm) 0;
+      text-shadow: 0 2px 10px rgba(212,175,55,0.3);
+    }
+
+    .kpi-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* آکاردئون */
+    .accordion-item {
+      margin-bottom: var(--space-sm);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .accordion-header {
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--gold-light);
+      transition: all 0.3s;
+    }
+
+    .accordion-header:hover {
+      background: rgba(212,175,55,0.05);
+    }
+
+    .accordion-header i {
+      transition: transform 0.3s;
+      color: var(--gold-primary);
+    }
+
+    .accordion-item.active .accordion-header i {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s;
+      padding: 0 var(--space-md);
+    }
+
+    .accordion-item.active .accordion-content {
+      max-height: 1000px;
+      padding: 0 var(--space-md) var(--space-md);
+    }
+
+    /* جدول داده‌ها */
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: rgba(255,255,255,0.02);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: var(--space-md) 0;
+    }
+
+    .data-table th {
+      background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05));
+      color: var(--gold-primary);
+      font-weight: 700;
+      padding: var(--space-md);
+      text-align: right;
+      border-bottom: 2px solid var(--gold-dark);
+    }
+
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: var(--text-secondary);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(212,175,55,0.03);
+      color: var(--text-primary);
+    }
+
+    /* کانتینر نمودار */
+    .chart-container {
+      background: rgba(0,0,0,0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative;
+      height: 300px; /* ارتفاع ثابت برای نمودارها */
+    }
+
+    .chart-container canvas {
+      max-height: 100% !important;
+    }
+
+    /* تایم‌لاین */
+    .timeline {
+      position: relative;
+      padding: var(--space-md) 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      right: 20px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--gold-primary), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-right: 50px;
+      margin-bottom: var(--space-md);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      right: 11px; top: 5px;
+      width: 18px; height: 18px;
+      background: var(--bg-dark);
+      border: 3px solid var(--gold-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(212,175,55,0.2);
+    }
+
+    /* مقایسه‌گر مدل‌ها */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .compare-card {
+      background: rgba(255,255,255,0.03);
+      border: 2px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .compare-card:hover {
+      border-color: rgba(212,175,55,0.3);
+      transform: translateY(-3px);
+    }
+
+    .compare-card.selected {
+      border-color: var(--gold-primary);
+      background: rgba(212,175,55,0.05);
+    }
+
+    .compare-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 15px; left: 15px;
+      background: var(--gold-primary);
+      color: #000;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    /* فرمول */
+    .formula-box {
+      background: rgba(0,0,0,0.3);
+      border-right: 4px solid var(--gold-primary);
+      padding: var(--space-md);
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+      font-family: 'Courier New', monospace;
+      direction: ltr;
+      text-align: left;
+      color: var(--gold-light);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================
+       #BOTTOM_NAVIGATION - ناوبری پایین
+       ========================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(10, 12, 20, 0.98);
+      backdrop-filter: blur(20px);
+      border-top: var(--border-glass);
+      padding: var(--space-md) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 998;
+      height: 80px;
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.02));
+      border: var(--border-glass);
+      color: var(--gold-primary);
+      padding: 12px 32px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--gold-primary);
+      color: #000;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+    }
+
+    .slide-counter span {
+      color: var(--gold-primary);
+      font-size: 1.4rem;
+    }
+
+    /* دکمه حالت تمرکز */
+    .focus-mode-btn {
+      position: fixed;
+      bottom: 100px; left: 30px;
+      background: rgba(255,255,255,0.05);
+      border: var(--border-glass);
+      color: var(--text-secondary);
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 997;
+      transition: all 0.3s;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .focus-mode-btn:hover {
+      background: var(--gold-primary);
+      color: #000;
+    }
+
+    body.focus-mode .nav-dock,
+    body.focus-mode .bottom-nav,
+    body.focus-mode .mobile-menu-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+
+    /* ==========================================
+       #SLIDE_SPECIFIC_STYLES - استایل‌های اختصاصی اسلایدها
+       ========================================== */
+
+    /* اسلاید 0: Hero */
+    .slide-hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: rgba(212,175,55,0.1);
+      border: var(--border-glass);
+      padding: 12px 28px;
+      border-radius: 30px;
+      color: var(--gold-primary);
+      font-weight: 700;
+      margin-bottom: var(--space-xl);
+      font-size: 0.95rem;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 6vw, 5rem);
+      margin-bottom: var(--space-md);
+      letter-spacing: -2px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xl);
+      font-weight: 300;
+    }
+
+    .cta-button {
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+      color: #000;
+      padding: 18px 48px;
+      border-radius: 50px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 30px rgba(212,175,55,0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(212,175,55,0.4);
+    }
+
+    /* اسلاید 1: فهرست مطالب */
+    .toc-grid {
+      display: grid;
+      gap: var(--space-md);
+      max-width: 900px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .toc-number {
+      background: rgba(212,175,55,0.1);
+      min-width: 60px; height: 60px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-primary);
+      font-weight: 900;
+      font-size: 1.2rem;
+      border: var(--border-glass);
+    }
+
+    .toc-content h3 {
+      margin: 0;
+      color: var(--gold-primary);
+      font-size: 1.1rem;
+    }
+
+    .toc-content p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================
+       #RESPONSIVE - رسپانسیو
+       ========================================== */
+    @media (max-width: 1024px) {
+      .nav-dock { display: none; }
+      .mobile-menu-btn { display: flex; }
+      .slide { padding: 80px 30px 100px 30px; }
+      .chart-container { height: 250px; }
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 70px 20px 100px 20px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .bottom-nav { padding: var(--space-md); height: 70px; }
+      .nav-btn { padding: 10px 20px; font-size: 0.9rem; }
+      .chart-container { height: 200px; }
+    }
+
+    /* ==========================================
+       #PRINT_STYLES - استایل چاپ
+       ========================================== */
+    @media print {
+      body { 
+        overflow: visible; 
+        background: white; 
+        color: black; 
+      }
+      .slide { 
+        page-break-after: always; 
+        opacity: 1 !important; 
+        transform: none !important;
+        min-height: 100vh;
+        padding: 40px;
+      }
+      .nav-dock, .bottom-nav, .mobile-menu-btn, .focus-mode-btn, .progress-container { 
+        display: none !important; 
+      }
+      .glass-card {
+        background: #f5f5f5;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       #BACKGROUND_ELEMENTS - عناصر پس‌زمینه
+       ========================================== -->
+  <div class="bg-gradient"></div>
+  <div class="bg-pattern"></div>
+  
+  <!-- نوار پیشرفت -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- دکمه‌های شناور -->
+  <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="منو">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <button class="focus-mode-btn" onclick="toggleFocusMode()" title="حالت تمرکز" aria-label="حالت تمرکز">
+    <i class="fas fa-expand"></i>
+  </button>
+
+  <!-- ==========================================
+       #NAVIGATION_DOCK - داک ناوبری
+       ========================================== -->
+  <nav class="nav-dock" id="navDock">
+    <div class="dock-item active" data-index="0" data-title="صفحه اصلی" onclick="goToSlide(0)">
+      <i class="fas fa-home"></i>
+    </div>
+    <div class="dock-item" data-index="1" data-title="فهرست مطالب" onclick="goToSlide(1)">
+      <i class="fas fa-list"></i>
+    </div>
+    <div class="dock-item" data-index="2" data-title="خلاصه مدیریتی" onclick="goToSlide(2)">
+      <span>۱</span>
+    </div>
+    <div class="dock-item" data-index="3" data-title="هویت برند" onclick="goToSlide(3)">
+      <span>۲</span>
+    </div>
+    <div class="dock-item" data-index="4" data-title="افق آینده" onclick="goToSlide(4)">
+      <span>۳</span>
+    </div>
+    <div class="dock-item" data-index="5" data-title="نقشه مالی" onclick="goToSlide(5)">
+      <span>۴</span>
+    </div>
+    <div class="dock-item" data-index="6" data-title="تحلیل عملیاتی" onclick="goToSlide(6)">
+      <span>۵</span>
+    </div>
+    <div class="dock-item" data-index="7" data-title="شاخص‌های مالی" onclick="goToSlide(7)">
+      <span>۶</span>
+    </div>
+    <div class="dock-item" data-index="8" data-title="دارایی‌ها" onclick="goToSlide(8)">
+      <span>۷</span>
+    </div>
+    <div class="dock-item" data-index="9" data-title="مدل مشارکت" onclick="goToSlide(9)">
+      <span>۸</span>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       #SLIDES_CONTAINER - کانتینر اسلایدها
+       ========================================== -->
+  <div class="presentation-wrapper">
+    <div class="slides-track" id="slidesTrack">
+      
+      <!-- ==========================================
+           #SLIDE_0_HERO - اسلاید صفحه اصلی
+           ========================================== -->
+      <section class="slide slide-hero active" data-slide="0" id="slide-hero">
+        <div class="hero-badge">
+          <i class="fas fa-gem"></i>
+          <span>فرصت سرمایه‌گذاری ویژه</span>
+        </div>
+        
+        <h1 class="hero-title">OPERA</h1>
+        <div class="hero-subtitle">هنر فرانسوی در قلب تهران</div>
+        
+        <p style="color: var(--text-secondary); max-width: 600px; margin-bottom: 40px; font-size: 1.1rem;">
+          طرح جامع توسعه کافه‌پتیسری در محدوده دروس | ترکیب مدل B2B تثبیت‌شده با کانال B2C نوین
+        </p>
+        
+        <!-- KPI های اصلی -->
+        <div class="kpi-grid" style="max-width: 900px; width: 100%;">
+          <div class="kpi-card">
+            <i class="fas fa-coins" style="font-size: 2rem; color: var(--gold-primary); margin-bottom: 10px;"></i>
+            <span class="kpi-value" id="hero-investment">۵۲.۵</span>
+            <span class="kpi-label">میلیارد تومان<br>سرمایه‌گذاری کل</span>
+          </div>
+          <div class="kpi-card">
+            <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--gold-primary); margin-bottom: 10px;"></i>
+            <span class="kpi-value" id="hero-breakeven">۴,۳۱۰</span>
+            <span class="kpi-label">آیتم در ماه<br>نقطه سر به سر</span>
+          </div>
+          <div class="kpi-card">
+            <i class="fas fa-percentage" style="font-size: 2rem; color: var(--gold-primary); margin-bottom: 10px;"></i>
+            <span class="kpi-value" id="hero-margin">۴۰٪</span>
+            <span class="kpi-label">حاشیه سود<br>بهینه</span>
+          </div>
+        </div>
+
+        <button class="cta-button" onclick="nextSlide()">
+          <span>مشاهده طرح کسب‌وکار</span>
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_1_TOC - اسلاید فهرست مطالب
+           ========================================== -->
+      <section class="slide" data-slide="1" id="slide-toc">
+        <h2><i class="fas fa-stream"></i> فهرست مطالب</h2>
+        
+        <div class="toc-grid">
+          <!-- آیتم ۱ -->
+          <div class="glass-card toc-item" onclick="goToSlide(2)">
+            <div class="toc-number">۰۱</div>
+            <div class="toc-content">
+              <h3>خلاصه مدیریتی</h3>
+              <p>چشم‌انداز کلان، منطق سرمایه‌گذاری، تصویر مالی</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۲ -->
+          <div class="glass-card toc-item" onclick="goToSlide(3)">
+            <div class="toc-number">۰۲</div>
+            <div class="toc-content">
+              <h3>هویت و کارنامه برند</h3>
+              <p>توانمندی‌های کلیدی، شکاف استراتژیک، چرا اکنون؟</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۳ -->
+          <div class="glass-card toc-item" onclick="goToSlide(4)">
+            <div class="toc-number">۰۳</div>
+            <div class="toc-content">
+              <h3>افق آینده: کافه‌پیستری</h3>
+              <p>مدل کسب‌وکار جدید، مزیت‌های رقابتی</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۴ -->
+          <div class="glass-card toc-item" onclick="goToSlide(5)">
+            <div class="toc-number">۰۴</div>
+            <div class="toc-content">
+              <h3>نقشه مالی سرمایه‌گذاری</h3>
+              <p>CAPEX، سرمایه در گردش، تفکیک دارایی‌ها</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۵ -->
+          <div class="glass-card toc-item" onclick="goToSlide(6)">
+            <div class="toc-number">۰۵</div>
+            <div class="toc-content">
+              <h3>تحلیل عملیاتی OPEX</h3>
+              <p>هزینه‌های ثابت و متغیر، ساختار درآمدی</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۶ -->
+          <div class="glass-card toc-item" onclick="goToSlide(7)">
+            <div class="toc-number">۰۶</div>
+            <div class="toc-content">
+              <h3>تحلیل مالی و شاخص‌های کلیدی</h3>
+              <p>نقطه سر به سر، سناریوهای فروش، رشد ۳۶ ماهه</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۷ -->
+          <div class="glass-card toc-item" onclick="goToSlide(8)">
+            <div class="toc-number">۰۷</div>
+            <div class="toc-content">
+              <h3>دارایی‌ها و ارزش‌گذاری</h3>
+              <p>دارایی‌های مشهود و نامشهود طرفین</p>
+            </div>
+          </div>
+
+          <!-- آیتم ۸ -->
+          <div class="glass-card toc-item" onclick="goToSlide(9)">
+            <div class="toc-number">۰۸</div>
+            <div class="toc-content">
+              <h3>مدل مشارکت و سهم‌بندی</h3>
+              <p>مقایسه مدل‌های اجاره و سود، سناریوهای خروج</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_2_EXECUTIVE_SUMMARY - خلاصه مدیریتی
+           ========================================== -->
+      <section class="slide" data-slide="2" id="slide-executive">
+        <h2><i class="fas fa-crown"></i> ۱. خلاصه مدیریتی</h2>
+        
+        <!-- آکاردئون ۱ -->
+        <div class="accordion-item active">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>🎯 چشم‌انداز کلان و وعده تجربه</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="accordion-content">
+            <p><strong style="color: var(--gold-primary);">اپرا</strong> برندی پتیسری با DNA فرانسوی و استاندارد کیفی سخت‌گیرانه است که تاکنون در بازار B2B موفق بوده، اما فاقد نقطه تماس مستقیم با مشتری نهایی است.</p>
+            
+            <div class="glass-card" style="margin-top: 16px; border-right: 4px solid var(--gold-primary);">
+              <strong>مفهوم برند:</strong> «هنرِ فرانسوی در قلب تهران» - تجربه کیفیت پتیسری فرانسوی در کنار منوی نوشیدنی در فضایی تعاملی.
+            </div>
+            
+            <ul style="margin-top: 16px; padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+              <li>حفظ و تقویت جریان فعلی B2B به عنوان کف درآمدی</li>
+              <li>ایجاد کانال فروش مستقیم B2C از طریق تجربه حضوری</li>
+              <li>تبدیل برند از «پشت‌صحنه تولید» به «روی صحنه تجربه»</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- آکاردئون ۲ -->
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>⚖️ منطق سرمایه‌گذاری (تفکیک‌پذیری)</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="accordion-content">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+              <div class="glass-card" style="margin: 0;">
+                <h3 style="color: var(--gold-primary); margin-top: 0;"><i class="fas fa-bread-slice"></i> Opera</h3>
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>دانش فنی و مدیریت</li>
+                  <li>کنترل کیفیت</li>
+                  <li>تجهیزات تخصصی (~۲۷ میلیارد)</li>
+                  <li>برند و رسپی‌ها</li>
+                </ul>
+              </div>
+              <div class="glass-card" style="margin: 0;">
+                <h3 style="color: var(--gold-primary); margin-top: 0;"><i class="fas fa-building"></i> سرمایه‌گذار</h3>
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>ملک تجاری دروس</li>
+                  <li>بازسازی و دکور</li>
+                  <li>فرنیش (~۲۵ میلیارد)</li>
+                  <li>سرمایه در گردش</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- آکاردئون ۳ -->
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>💰 تصویر مالی در یک نگاه</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="accordion-content">
+            <div class="kpi-grid" style="margin: 0;">
+              <div class="kpi-card">
+                <span class="kpi-value" id="exec-total">۵۲.۵</span>
+                <span class="kpi-label">میلیارد تومان<br>کل سرمایه‌گذاری</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-value" id="exec-fixed">۱.۹</span>
+                <span class="kpi-label">میلیارد تومان<br>هزینه ثابت ماهانه</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-value">۵۸۰</span>
+                <span class="kpi-label">هزار تومان<br>میانگین قیمت آیتم</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-value" id="exec-breakeven">~۴,۳۰۰</span>
+                <span class="kpi-label">آیتم در ماه<br>نقطه سر به سر</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_3_BRAND_IDENTITY - هویت برند
+           ========================================== -->
+      <section class="slide" data-slide="3" id="slide-brand">
+        <h2><i class="fas fa-award"></i> ۲. هویت و کارنامه برند</h2>
+        
+        <div class="glass-card">
+          <h3>🏆 توانمندی‌های کلیدی اپرا</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-top: 24px;">
+            
+            <div style="padding: 24px; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border: var(--border-glass);">
+              <i class="fas fa-bread-slice" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 16px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 12px; font-size: 1.2rem;">تولید حرفه‌ای</h4>
+              <p style="font-size: 0.95rem; line-height: 1.8;">تسلط بر تکنیک‌های فرانسوی، ثبات کیفیت، پاسخ‌گویی به سفارش‌های سطح بالا</p>
+            </div>
+            
+            <div style="padding: 24px; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border: var(--border-glass);">
+              <i class="fas fa-network-wired" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 16px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 12px; font-size: 1.2rem;">شبکه ارتباطی</h4>
+              <p style="font-size: 0.95rem; line-height: 1.8;">دسترسی به مشتریان ممتاز، اعتماد از طریق کارنامه اجرایی</p>
+            </div>
+            
+            <div style="padding: 24px; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border: var(--border-glass);">
+              <i class="fas fa-brain" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 16px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 12px; font-size: 1.2rem;">دانش فنی</h4>
+              <p style="font-size: 0.95rem; line-height: 1.8;">رسپی‌های اختصاصی، استانداردهای سرو، سیستم مدیریت</p>
+            </div>
+            
+          </div>
+        </div>
+
+        <div class="glass-card" style="border-right: 4px solid var(--accent-red); margin-top: 24px;">
+          <h3 style="color: var(--accent-red); margin-top: 0;"><i class="fas fa-exclamation-triangle"></i> شکاف استراتژیک</h3>
+          <p style="margin: 0;">فروش پروژه‌ای و وابسته به پیک سفارش‌ها؛ فقدان ویترین تجربه برای بازار انبوه Premium. راه‌اندازی کافه‌پیستری پاسخ به این شکاف است.</p>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_4_FUTURE_CONCEPT - افق آینده
+           ========================================== -->
+      <section class="slide" data-slide="4" id="slide-future">
+        <h2><i class="fas fa-coffee"></i> ۳. افق آینده: کافه‌پیستری</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin: 32px 0;">
+          <div class="glass-card" style="background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent); margin: 0;">
+            <h3 style="color: var(--gold-primary);"><i class="fas fa-kitchen-set"></i> کیفیت کارگاهی</h3>
+            <p style="margin-top: 12px;">تولیدات حرفه‌ای به محیط فروشگاه می‌آیند. مشتری همان سطح کیفی رویدادهای لوکس را دریافت می‌کند.</p>
+          </div>
+          
+          <div class="glass-card" style="background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent); margin: 0;">
+            <h3 style="color: var(--gold-primary);"><i class="fas fa-mug-hot"></i> تجربه مشتری</h3>
+            <p style="margin-top: 12px;">منوی نوشیدنی‌های گرم/سرد زمان ماندگاری را به فرصت فروش تبدیل می‌کند.</p>
+          </div>
+        </div>
+
+        <h3>🛡️ مزیت‌های رقابتی (سد ورود بالا)</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="glass-card" style="margin: 0;">
+              <strong style="color: var(--gold-primary);">زنجیره تأمین دانش‌محور:</strong> تکثیرناپذیری طعم و تکنیک‌های اختصاصی
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="glass-card" style="margin: 0;">
+              <strong style="color: var(--gold-primary);">مدل Omnichannel:</strong> تضمین کف درآمدی با B2B در روزهای کم‌ترافیک
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="glass-card" style="margin: 0;">
+              <strong style="color: var(--gold-primary);">هدف‌گیری Mass Premium:</strong> لوکس در مصرف روزانه
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_5_INVESTMENT_MAP - نقشه مالی
+           ========================================== -->
+      <section class="slide" data-slide="5" id="slide-investment">
+        <h2><i class="fas fa-coins"></i> ۴. نقشه مالی سرمایه‌گذاری</h2>
+        
+        <div class="glass-card">
+          <h3>CAPEX - سرمایه‌گذاری ثابت</h3>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; align-items: start;">
+            <!-- جدول CAPEX -->
+            <table class="data-table" style="margin: 0;">
+              <tr>
+                <th>شرح</th>
+                <th>میلیارد تومان</th>
+              </tr>
+              <tr>
+                <td>تجهیزات بیکری و پتیسری</td>
+                <td style="color: var(--gold-primary); font-weight: bold;">۲۰</td>
+              </tr>
+              <tr>
+                <td>تجهیزات بار گرم و سرد</td>
+                <td style="color: var(--gold-primary); font-weight: bold;">۵</td>
+              </tr>
+              <tr>
+                <td>ویترین تخصصی</td>
+                <td style="color: var(--gold-primary); font-weight: bold;">۲.۵</td>
+              </tr>
+              <tr>
+                <td>دکوراسیون و زیرساخت</td>
+                <td style="color: var(--gold-primary); font-weight: bold;">۱۵</td>
+              </tr>
+              <tr>
+                <td>فرنیش و ملزومات</td>
+                <td style="color: var(--gold-primary); font-weight: bold;">۵</td>
+              </tr>
+              <tr style="background: rgba(212,175,55,0.1);">
+                <td><strong>جمع کل CAPEX</strong></td>
+                <td style="color: var(--gold-primary); font-weight: 900; font-size: 1.1rem;">۴۷.۵</td>
+              </tr>
+            </table>
+            
+            <!-- نمودار CAPEX -->
+            <div class="chart-container" style="margin: 0;">
+              <canvas id="capexChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- سرمایه در گردش -->
+        <div class="kpi-grid" style="margin-top: 24px; grid-template-columns: repeat(2, 1fr); max-width: 600px; margin-right: auto; margin-left: auto;">
+          <div class="kpi-card">
+            <span class="kpi-value">۵</span>
+            <span class="kpi-label">میلیارد تومان<br>سرمایه در گردش</span>
+          </div>
+          <div class="kpi-card" style="background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05)); border-color: var(--gold-primary);">
+            <span class="kpi-value" style="font-size: 2.8rem;">۵۲.۵</span>
+            <span class="kpi-label">میلیارد تومان<br>مجموع کل</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_6_OPEX_ANALYSIS - تحلیل عملیاتی
+           ========================================== -->
+      <section class="slide" data-slide="6" id="slide-opex">
+        <h2><i class="fas fa-calculator"></i> ۵. تحلیل عملیاتی و OPEX</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
+          <!-- جدول هزینه‌های ثابت -->
+          <div class="glass-card" style="margin: 0;">
+            <h3 style="margin-top: 0;">هزینه‌های ثابت ماهانه (FC)</h3>
+            <table class="data-table" style="margin: 16px 0 0 0;">
+              <tr>
+                <td>اجاره‌بها</td>
+                <td style="text-align: left; direction: ltr;">۵۰۰ میلیون</td>
+              </tr>
+              <tr>
+                <td>حقوق پرسنل (۲۰ نفر)</td>
+                <td style="text-align: left; direction: ltr;">۸۰۰ میلیون</td>
+              </tr>
+              <tr>
+                <td>انرژی</td>
+                <td style="text-align: left; direction: ltr;">۲۰۰ میلیون</td>
+              </tr>
+              <tr>
+                <td>مارکتینگ</td>
+                <td style="text-align: left; direction: ltr;">۲۰۰ میلیون</td>
+              </tr>
+              <tr>
+                <td>تعمیرات و استهلاک</td>
+                <td style="text-align: left; direction: ltr;">۲۰۰ میلیون</td>
+              </tr>
+              <tr style="background: rgba(231, 76, 60, 0.1); color: var(--accent-red); font-weight: bold;">
+                <td>مجموع FC</td>
+                <td style="text-align: left; direction: ltr;">۱.۹ میلیارد</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- نمودار میکس محصول -->
+          <div class="glass-card" style="margin: 0;">
+            <h3 style="margin-top: 0;">ساختار درآمدی (Product Mix)</h3>
+            <div class="chart-container" style="height: 250px; margin: 16px 0 0 0;">
+              <canvas id="mixChart"></canvas>
+            </div>
+            <p style="text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--text-secondary);">
+              <span style="color: var(--gold-primary); font-weight: bold;">میانگین قیمت آیتم: ۵۸۰,۰۰۰ تومان</span><br>
+              ضریب سفارش: ۱.۸ | میانگین فاکتور: ~۱.۰۴ میلیون
+            </p>
+          </div>
+        </div>
+
+        <!-- هزینه متغیر -->
+        <div class="glass-card" style="margin-top: 24px; background: rgba(46, 204, 113, 0.05); border-color: rgba(46, 204, 113, 0.3);">
+          <h3 style="color: var(--accent-green); margin-top: 0;"><i class="fas fa-percentage"></i> هزینه متغیر (VC)</h3>
+          <p style="font-size: 1.3rem; margin: 8px 0 0 0; color: var(--text-primary);">
+            <strong style="color: var(--accent-green);">۴۰٪</strong> از فروش (شامل مواد اولیه، ضایعات و مالیات)
+          </p>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_7_FINANCIAL_METRICS - شاخص‌های مالی
+           ========================================== -->
+      <section class="slide" data-slide="7" id="slide-metrics">
+        <h2><i class="fas fa-chart-line"></i> ۶. تحلیل مالی و شاخص‌های کلیدی</h2>
+        
+        <!-- بخش نقطه سر به سر -->
+        <div class="glass-card">
+          <h3>نقطه سر به سر (Break-Even Analysis)</h3>
+          
+          <div class="formula-box">
+            Q<sub>BEP</sub> = FC / (Price × (1 - VC%)) = 1,900,000,000 / (580,000 × 0.60) ≈ 5,460 آیتم در ماه
+          </div>
+          
+          <p style="text-align: center; color: var(--text-secondary); font-size: 1.1rem;">
+            معادل <strong style="color: var(--gold-primary);">۱۸۲ آیتم در روز</strong> - کاملاً قابل دستیابی
+          </p>
+          
+          <!-- نمودار سناریوها -->
+          <div class="chart-container" style="margin-top: 24px; height: 280px;">
+            <canvas id="scenarioChart"></canvas>
+          </div>
+        </div>
+
+        <!-- جدول سناریوها -->
+        <h3 style="margin-top: 32px;">سناریوهای فروش و سودآوری</h3>
+        <table class="data-table">
+          <tr>
+            <th>شاخص</th>
+            <th style="text-align: center;">پایه</th>
+            <th style="text-align: center;">بهینه</th>
+            <th style="text-align: center;">پیشرو</th>
+          </tr>
+          <tr>
+            <td>مراجعه روزانه</td>
+            <td style="text-align: center;">۱۵۰ آیتم</td>
+            <td style="text-align: center; color: var(--gold-primary); font-weight: bold;">۳۷۵ آیتم</td>
+            <td style="text-align: center;">۷۵۰ آیتم</td>
+          </tr>
+          <tr>
+            <td>فروش ماهانه</td>
+            <td style="text-align: center;">۲.۶ میلیارد</td>
+            <td style="text-align: center; color: var(--gold-primary); font-weight: bold;">۶.۵ میلیارد</td>
+            <td style="text-align: center;">۱۳ میلیارد</td>
+          </tr>
+          <tr style="background: rgba(46, 204, 113, 0.1);">
+            <td><strong>سود خالص ماهانه</strong></td>
+            <td style="text-align: center;">۰.۶ میلیارد</td>
+            <td style="text-align: center; color: var(--accent-green); font-weight: bold;">۲.۱ میلیارد</td>
+            <td style="text-align: center; color: var(--accent-green); font-weight: bold;">۵.۶ میلیارد</td>
+          </tr>
+        </table>
+
+        <!-- نمودار رشد -->
+        <h3 style="margin-top: 32px;">📅 رشد ۳۶ ماهه پیش‌بینی‌شده</h3>
+        <div class="chart-container" style="height: 320px;">
+          <canvas id="growthChart"></canvas>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_8_ASSETS - دارایی‌ها
+           ========================================== -->
+      <section class="slide" data-slide="8" id="slide-assets">
+        <h2><i class="fas fa-balance-scale"></i> ۷. دارایی‌ها و ارزش‌گذاری</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
+          
+          <!-- سبد اپرا -->
+          <div class="glass-card" style="border-top: 4px solid var(--gold-primary); margin: 0;">
+            <h3 style="color: var(--gold-primary); margin-top: 0;"><i class="fas fa-industry"></i> سبد اپرا</h3>
+            
+            <div class="accordion-item active" style="margin-top: 16px;">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <span>مشهود (۲۷ میلیارد)</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="accordion-content">
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>تجهیزات پیشرفته بیکری</li>
+                  <li>تجهیزات پتیسری</li>
+                  <li>تجهیزات بار</li>
+                  <li>سیستم‌های نگهداری</li>
+                </ul>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <span>نامشهود</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="accordion-content">
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>ارزش برند (Brand Equity)</li>
+                  <li>دانش فنی (Know-how)</li>
+                  <li>رسپی‌های اختصاصی</li>
+                  <li>سیستم مدیریت</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- سبد سرمایه‌گذار -->
+          <div class="glass-card" style="border-top: 4px solid var(--accent-blue); margin: 0;">
+            <h3 style="color: var(--accent-blue); margin-top: 0;"><i class="fas fa-building"></i> سبد سرمایه‌گذار</h3>
+            
+            <div class="accordion-item active" style="margin-top: 16px;">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <span>مشهود (۲۵ میلیارد)</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="accordion-content">
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>ملک تجاری دروس</li>
+                  <li>بازسازی و دکور</li>
+                  <li>فرنیش</li>
+                  <li>سرمایه در گردش</li>
+                </ul>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <span>نامشهود</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="accordion-content">
+                <ul style="padding-right: 20px; color: var(--text-secondary); line-height: 2;">
+                  <li>افزایش سرقفلی</li>
+                  <li>ارزش افزوده ملک</li>
+                  <li>تبدیل به مقصد برند</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- جمع کل -->
+        <div class="kpi-card" style="margin-top: 32px; background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05)); max-width: 500px; margin-right: auto; margin-left: auto;">
+          <span style="font-size: 1rem; color: var(--text-secondary);">ارزش‌گذاری کل پروژه (پایه SPV)</span>
+          <span class="kpi-value" style="font-size: 3rem; margin: 8px 0;">۵۲.۵ میلیارد</span>
+          <span style="font-size: 0.9rem; color: var(--gold-light);">تومان</span>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           #SLIDE_9_PARTNERSHIP - مدل مشارکت
+           ========================================== -->
+      <section class="slide" data-slide="9" id="slide-partnership">
+        <h2><i class="fas fa-handshake"></i> ۸. مدل مشارکت و سهم‌بندی</h2>
+        
+        <p style="text-align: center; margin-bottom: 24px; color: var(--text-secondary); font-size: 1.1rem;">
+          مدل مورد نظر را انتخاب کنید تا جزئیات محاسبه شود:
+        </p>
+        
+        <!-- مقایسه‌گر مدل‌ها -->
+        <div class="compare-grid">
+          <!-- مدل ۱ -->
+          <div class="compare-card selected" id="model1" onclick="selectModel(1)">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--gold-primary);"></i>
+            </div>
+            <h3 style="text-align: center; color: var(--gold-primary); margin-bottom: 16px;">مدل اجاره + سهم پلکانی</h3>
+            <ul style="padding-right: 20px; margin: 16px 0; font-size: 0.95rem; color: var(--text-secondary); line-height: 2;">
+              <li>اجاره پایه: ۲۵۰ میلیون</li>
+              <li>۸٪ تا ۶ میلیارد</li>
+              <li>۷٪ ۶ تا ۸ میلیارد</li>
+              <li>۶٪ بالای ۸ میلیارد</li>
+            </ul>
+            <div class="glass-card" style="background: rgba(46, 204, 113, 0.1); margin: 0; text-align: center; padding: 16px;">
+              <small style="color: var(--text-secondary);">عایدی در ۱۲ میلیارد:</small><br>
+              <strong style="color: var(--accent-green); font-size: 1.5rem; display: block; margin-top: 8px;">۹۷۰ میلیون</strong>
+            </div>
+          </div>
+
+          <!-- مدل ۲ -->
+          <div class="compare-card" id="model2" onclick="selectModel(2)">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <i class="fas fa-chart-pie" style="font-size: 3rem; color: var(--accent-blue);"></i>
+            </div>
+            <h3 style="text-align: center; color: var(--accent-blue); margin-bottom: 16px;">مدل شراکت در سود (۷۵/۲۵)</h3>
+            <ul style="padding-right: 20px; margin: 16px 0; font-size: 0.95rem; color: var(--text-secondary); line-height: 2;">
+              <li>بدون اجاره</li>
+              <li>۷۵٪ سود برای اپرا</li>
+              <li>۲۵٪ سود برای سرمایه‌گذار</li>
+              <li>هم‌سویی کامل منافع</li>
+            </ul>
+            <div class="glass-card" style="background: rgba(52, 152, 219, 0.1); margin: 0; text-align: center; padding: 16px;">
+              <small style="color: var(--text-secondary);">عایدی در ۱۲ میلیارد:</small><br>
+              <strong style="color: var(--accent-blue); font-size: 1.5rem; display: block; margin-top: 8px;">۱.۳ میلیارد</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- سناریوهای خروج -->
+        <div class="glass-card" style="margin-top: 32px;">
+          <h3 style="margin-top: 0;"><i class="fas fa-door-open" style="color: var(--gold-primary);"></i> سناریوهای خروج و تمدید</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 24px;">
+            <div style="text-align: center; padding: 20px;">
+              <i class="fas fa-exchange-alt" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 12px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 8px;">تفکیک‌پذیری</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary);">تجهیزات قابل انتقال کامل</p>
+            </div>
+            <div style="text-align: center; padding: 20px;">
+              <i class="fas fa-star" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 12px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 8px;">حق تقدم</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary);">اولویت اپرا در خرید/جایگزینی</p>
+            </div>
+            <div style="text-align: center; padding: 20px;">
+              <i class="fas fa-redo" style="font-size: 2.5rem; color: var(--gold-primary); margin-bottom: 12px;"></i>
+              <h4 style="color: var(--gold-light); margin-bottom: 8px;">شرط تمدید</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary);">با تحقق KPIهای ۳ ساله</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       #BOTTOM_NAVIGATION - ناوبری پایین
+       ========================================== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()">
+      <i class="fas fa-arrow-right"></i>
+      <span>قبلی</span>
+    </button>
+    
+    <div class="slide-counter">
+      <span id="currentSlide">۱</span> / ۱۰
+    </div>
+    
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">
+      <span>بعدی</span>
+      <i class="fas fa-arrow-left"></i>
+    </button>
+  </nav>
+
+  <!-- ==========================================
+       #JAVASCRIPT_LOGIC - منطق جاوااسکریپت
+       ========================================== -->
+  <script>
+    // ==========================================
+    // #STATE_MANAGEMENT - مدیریت وضعیت
+    // ==========================================
+    let currentSlide = 0;
+    const totalSlides = 10;
+    const charts = {};
+
+    // ==========================================
+    // #INITIALIZATION - راه‌اندازی اولیه
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUI();
+      initCharts();
+      populateData();
+      
+      // بررسی هش URL برای ناوبری مستقیم
+      const hash = window.location.hash.replace('#slide', '');
+      if (hash && !isNaN(hash)) {
+        goToSlide(parseInt(hash));
+      }
+    });
+
+    // ==========================================
+    // #DATA_POPULATION - پر کردن داده‌ها از متغیرهای مرکزی
+    // ==========================================
+    function populateData() {
+      // پر کردن داده‌های صفحه اصلی
+      document.getElementById('hero-investment').textContent = PROJECT_DATA.totalInvestment;
+      document.getElementById('hero-breakeven').textContent = PROJECT_DATA.breakEven.toLocaleString();
+      document.getElementById('hero-margin').textContent = PROJECT_DATA.profitMargin + '٪';
+      
+      // پر کردن داده‌های خلاصه مدیریتی
+      document.getElementById('exec-total').textContent = PROJECT_DATA.totalInvestment;
+      document.getElementById('exec-fixed').textContent = (PROJECT_DATA.opex.rent + PROJECT_DATA.opex.salary + PROJECT_DATA.opex.energy + PROJECT_DATA.opex.marketing + PROJECT_DATA.opex.maintenance) / 1000;
+      document.getElementById('exec-breakeven').textContent = '~' + PROJECT_DATA.breakEven.toLocaleString();
+    }
+
+    // ==========================================
+    // #NAVIGATION_FUNCTIONS - توابع ناوبری
+    // ==========================================
+    function updateUI() {
+      // بروزرسانی موقعیت ترک
+      const track = document.getElementById('slidesTrack');
+      track.style.transform = `translateX(${currentSlide * 100}%)`;
+      
+      // بروزرسانی کلاس‌های اسلایدها
+      document.querySelectorAll('.slide').forEach((slide, index) => {
+        slide.classList.toggle('active', index === currentSlide);
+      });
+      
+      // بروزرسانی داک
+      document.querySelectorAll('.dock-item').forEach((item, index) => {
+        item.classList.toggle('active', index === currentSlide);
+      });
+      
+      // بروزرسانی دکمه‌ها
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+      
+      // بروزرسانی شمارنده
+      document.getElementById('currentSlide').textContent = currentSlide + 1;
+      
+      // بروزرسانی نوار پیشرفت
+      const progress = ((currentSlide + 1) / totalSlides) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+      
+      // بروزرسانی URL
+      window.history.replaceState(null, null, `#slide${currentSlide}`);
+      
+      // رفرش نمودارها
+      refreshCharts();
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateUI();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateUI();
+      }
+    }
+
+    // ==========================================
+    // #ACCORDION_LOGIC - منطق آکاردئون
+    // ==========================================
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      const isActive = item.classList.contains('active');
+      item.classList.toggle('active', !isActive);
+    }
+
+    // ==========================================
+    // #MODEL_SELECTOR - انتخاب‌گر مدل مشارکت
+    // ==========================================
+    function selectModel(model) {
+      document.getElementById('model1').classList.toggle('selected', model === 1);
+      document.getElementById('model2').classList.toggle('selected', model === 2);
+    }
+
+    // ==========================================
+    // #FOCUS_MODE - حالت تمرکز
+    // ==========================================
+    function toggleFocusMode() {
+      document.body.classList.toggle('focus-mode');
+      const btn = document.querySelector('.focus-mode-btn');
+      btn.innerHTML = document.body.classList.contains('focus-mode') ? 
+        '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+    }
+
+    // ==========================================
+    // #MOBILE_MENU - منوی موبایل
+    // ==========================================
+    function toggleMobileMenu() {
+      const dock = document.getElementById('navDock');
+      const isVisible = dock.style.display === 'flex';
+      dock.style.display = isVisible ? 'none' : 'flex';
+      
+      if (!isVisible) {
+        dock.style.position = 'fixed';
+        dock.style.right = '20px';
+        dock.style.top = '80px';
+        dock.style.left = 'auto';
+        dock.style.transform = 'none';
+        dock.style.background = 'rgba(10,12,20,0.98)';
+        dock.style.padding = '20px';
+        dock.style.borderRadius = '16px';
+        dock.style.border = '1px solid rgba(212, 175, 55, 0.2)';
+        dock.style.boxShadow = '0 10px 40px rgba(0,0,0,0.5)';
+      }
+    }
+
+    // ==========================================
+    // #KEYBOARD_NAVIGATION - ناوبری کیبورد
+    // ==========================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') nextSlide();
+      if (e.key === 'ArrowRight') prevSlide();
+      if (e.key === 'Escape') document.body.classList.remove('focus-mode');
+    });
+
+    // ==========================================
+    // #TOUCH_SUPPORT - پشتیبانی تاچ
+    // ==========================================
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+
+    document.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, {passive: true});
+
+    function handleSwipe() {
+      const threshold = 50;
+      if (touchEndX < touchStartX - threshold) nextSlide();
+      if (touchEndX > touchStartX + threshold) prevSlide();
+    }
+
+    // ==========================================
+    // #CHARTS_INITIALIZATION - راه‌اندازی نمودارها
+    // ==========================================
+    function initCharts() {
+      // تنظیمات پیش‌فرض Chart.js
+      Chart.defaults.color = '#a0a8c0';
+      Chart.defaults.font.family = 'Vazirmatn';
+      
+      // 1. نمودار CAPEX (دونات)
+      const capexCtx = document.getElementById('capexChart');
+      if (capexCtx) {
+        charts.capex = new Chart(capexCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['بیکری/پتیسری', 'بار', 'ویترین', 'دکور', 'فرنیش'],
+            datasets: [{
+              data: [
+                PROJECT_DATA.capex.bakeryEquip,
+                PROJECT_DATA.capex.barEquip,
+                PROJECT_DATA.capex.vitrine,
+                PROJECT_DATA.capex.decor,
+                PROJECT_DATA.capex.furnish
+              ],
+              backgroundColor: ['#d4af37', '#b8941f', '#9a7b18', '#c9b037', '#e3c94a'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { 
+                position: 'right', 
+                labels: { 
+                  color: '#f0f0f0', 
+                  font: { size: 11 },
+                  padding: 15
+                } 
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return context.label + ': ' + context.parsed + ' میلیارد';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. نمودار میکس محصول (پای)
+      const mixCtx = document.getElementById('mixChart');
+      if (mixCtx) {
+        charts.mix = new Chart(mixCtx, {
+          type: 'pie',
+          data: {
+            labels: ['نوشیدنی‌ها ۵۰٪', 'دسرها ۴۰٪', 'ویترین ۱۰٪'],
+            datasets: [{
+              data: [50, 40, 10],
+              backgroundColor: ['#d4af37', '#b8941f', '#7d6616'],
+              borderWidth: 2,
+              borderColor: '#0a0c14'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { 
+                position: 'bottom',
+                labels: { padding: 15 }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. نمودار سناریوها (ستونی)
+      const scenarioCtx = document.getElementById('scenarioChart');
+      if (scenarioCtx) {
+        charts.scenario = new Chart(scenarioCtx, {
+          type: 'bar',
+          data: {
+            labels: ['پایه', 'بهینه', 'پیشرو'],
+            datasets: [
+              {
+                label: 'فروش ماهانه (میلیارد)',
+                data: [PROJECT_DATA.scenarios.base.monthly, PROJECT_DATA.scenarios.optimal.monthly, PROJECT_DATA.scenarios.advanced.monthly],
+                backgroundColor: 'rgba(212, 175, 55, 0.8)',
+                borderRadius: 6
+              },
+              {
+                label: 'سود خالص (میلیارد)',
+                data: [PROJECT_DATA.scenarios.base.profit, PROJECT_DATA.scenarios.optimal.profit, PROJECT_DATA.scenarios.advanced.profit],
+                backgroundColor: 'rgba(46, 204, 113, 0.8)',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { 
+                beginAtZero: true,
+                grid: { color: 'rgba(255,255,255,0.05)' }
+              },
+              x: {
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // 4. نمودار رشد (خطی)
+      const growthCtx = document.getElementById('growthChart');
+      if (growthCtx) {
+        charts.growth = new Chart(growthCtx, {
+          type: 'line',
+          data: {
+            labels: ['ماه ۶', 'ماه ۱۲', 'ماه ۱۸', 'ماه ۲۴', 'ماه ۳۰', 'ماه ۳۶'],
+            datasets: [{
+              label: 'فروش ماهانه (میلیارد)',
+              data: [4, 6.5, 8, 11, 12, 14],
+              borderColor: '#d4af37',
+              backgroundColor: 'rgba(212, 175, 55, 0.1)',
+              tension: 0.4,
+              fill: true,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            },
+            {
+              label: 'سود تجمیعی (میلیارد)',
+              data: [11, 39, 49, 80, 110, 150],
+              borderColor: '#2ecc71',
+              backgroundColor: 'rgba(46, 204, 113, 0.05)',
+              tension: 0.4,
+              fill: true,
+              yAxisID: 'y1',
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false,
+            },
+            scales: {
+              y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                grid: { color: 'rgba(255,255,255,0.05)' }
+              },
+              y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // ==========================================
+    // #CHARTS_REFRESH - رفرش نمودارها
+    // ==========================================
+    function refreshCharts() {
+      setTimeout(() => {
+        Object.values(charts).forEach(chart => {
+          if (chart) chart.resize();
+        });
+      }, 100);
+    }
+  </script>
+</body>
+</html>
